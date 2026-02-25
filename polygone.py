@@ -28,6 +28,76 @@ class PolygoneMonteKarlo:
         self.num_points = 10000
         self.num_exp = 10
 
+    def get_user_input(self):
+        """
+        Получает от пользователя размеры прямоугольника и вершины многоугольника
+        """
+
+        while True:
+            self.a, self.b = self.input_rect_size()
+            self.vertices = self.input_polygon_points()
+            if self.check_polygon_in_rect(self.vertices, self.a, self.b):
+                break
+            else:
+                print("Повторите ввод заново...\n")
+
+    @staticmethod
+    def input_polygon_points():
+        """
+        Запрашивает у пользователя координаты вершин многоугольника
+
+        Переменные на выход:
+        vertices: [(x1,y1), (x2,y2), ...] - вершины многоугольника
+        """
+
+        while True:
+            try:
+                num_polygon_points = int(input("Введите количество вершин "))
+                if num_polygon_points < 3:
+                    print("Error: мало вершин")
+                    continue
+                break
+            except ValueError:
+                print("Error: int пожалуйста")
+
+        vertices = []
+
+        for i in range(num_polygon_points):
+            while True:
+                try:
+                    print(f"Вершина {i + 1}")
+                    x = float(input(" x = "))
+                    y = float(input(" y = "))
+                    vertices.append([x, y])
+                    break
+                except ValueError:
+                    print("Error: ну хотя бы int")
+
+        return vertices
+
+        @staticmethod
+    def input_rect_size():
+        """
+        Запрашивает у пользователя размеры прямоугольника
+
+        Переменные на выход:
+        a: длина прямоугольника
+        b: высота прямоугольника
+        """
+
+        while True:
+            try:
+                a = float(input("Введите длину прямоугольника: "))
+                b = float(input("Введите высоту прямоугольника: "))
+                if a <= 0 or b <= 0:
+                    print("Error: размеры должны быть положительными")
+                    continue
+                break
+            except ValueError:
+                print("Error: введите числа")
+
+        return a, b
+        
     @staticmethod
     def crossing_check(point, polygon_points):
         """
@@ -84,63 +154,6 @@ class PolygoneMonteKarlo:
 
 
     @staticmethod
-    def input_polygon_points():
-        """
-        Запрашивает у пользователя координаты вершин многоугольника
-
-        Переменные на выход:
-        vertices: [(x1,y1), (x2,y2), ...] - вершины многоугольника
-        """
-
-        while True:
-            try:
-                num_polygon_points = int(input("Введите количество вершин "))
-                if num_polygon_points < 3:
-                    print("Error: мало вершин")
-                    continue
-                break
-            except ValueError:
-                print("Error: int пожалуйста")
-
-        vertices = []
-
-        for i in range(num_polygon_points):
-            while True:
-                try:
-                    print(f"Вершина {i + 1}")
-                    x = float(input(" x = "))
-                    y = float(input(" y = "))
-                    vertices.append([x, y])
-                    break
-                except ValueError:
-                    print("Error: ну хотя бы int")
-
-        return vertices
-
-    @staticmethod
-    def input_rect_size():
-        """
-        Запрашивает у пользователя размеры прямоугольника
-
-        Переменные на выход:
-        a: длина прямоугольника
-        b: высота прямоугольника
-        """
-
-        while True:
-            try:
-                a = float(input("Введите длину прямоугольника: "))
-                b = float(input("Введите высоту прямоугольника: "))
-                if a <= 0 or b <= 0:
-                    print("Error: размеры должны быть положительными")
-                    continue
-                break
-            except ValueError:
-                print("Error: введите числа")
-
-        return a, b
-
-    @staticmethod
     def check_polygon_in_rect(vertices, a, b):
         """
         Проверяет, все ли вершины многоугольника внутри прямоугольника
@@ -179,19 +192,6 @@ class PolygoneMonteKarlo:
         variance = np.var(value_array)
         return math_expectation, variance
 
-    def get_user_input(self):
-        """
-        Получает от пользователя размеры прямоугольника и вершины многоугольника
-        """
-
-        while True:
-            self.a, self.b = self.input_rect_size()
-            self.vertices = self.input_polygon_points()
-            if self.check_polygon_in_rect(self.vertices, self.a, self.b):
-                break
-            else:
-                print("Повторите ввод заново...\n")
-
     def run_exp(self):
         """
         Запускает эксперименты для оценки площади
@@ -201,4 +201,5 @@ class PolygoneMonteKarlo:
         for j in range(self.num_exp):
             s = self.monte_karlo_ray(self.a, self.b, self.vertices, self.num_points)
             self.value.append(s)
+
             print(f"Опыт {j + 1:2d}: площадь = {s:8.4f}")
